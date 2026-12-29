@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frostline Curling Club</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app">
+  <header id="scoreboard" aria-label="Scoreboard">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <h1>FROSTLINE</h1>
+        <p>Curling Club Championship</p>
+      </div>
+    </div>
+    <div class="score-card player-card">
+      <span class="team-dot red"></span>
+      <div><strong>YOU</strong><small id="playerHammer" class="hammer hidden">HAMMER 🔨</small></div>
+      <b id="playerScore">0</b>
+    </div>
+    <div class="end-card">
+      <span>END</span>
+      <strong id="endLabel">1 / 3</strong>
+      <small id="turnLabel">Your throw</small>
+    </div>
+    <div class="score-card ai-card">
+      <span class="team-dot blue"></span>
+      <div><strong>AI RIVALS</strong><small id="aiHammer" class="hammer hidden">HAMMER 🔨</small></div>
+      <b id="aiScore">0</b>
+    </div>
+    <button id="restartButton" type="button">↻ New match</button>
+  </header>
+
+  <section id="rinkWrap">
+    <canvas id="rink" width="1220" height="560" aria-label="Curling sheet"></canvas>
+    <div id="banner" class="hidden" role="status"></div>
+  </section>
+
+  <section id="controls">
+    <div class="control-block aim-block">
+      <label>Aim</label>
+      <p>Move mouse on the ice<br><span>← → fine-tune angle</span></p>
+    </div>
+    <div class="control-block curl-block">
+      <label>Rotation / curl <output id="curlValue">0</output></label>
+      <input id="curlSlider" type="range" min="-100" max="100" value="0" step="5">
+      <div class="scale"><span>⟲ left curl</span><span>straight</span><span>right curl ⟳</span></div>
+    </div>
+    <div class="control-block power-block">
+      <label>Weight / power</label>
+      <div id="powerTrack"><div id="powerFill"></div><i class="tick draw"></i><i class="tick hit"></i></div>
+      <div class="scale"><span>guard</span><span>draw</span><span>takeout</span></div>
+    </div>
+    <div class="control-block throw-block">
+      <button id="throwButton" type="button">HOLD TO CHARGE<br><span>release to deliver</span></button>
+      <p id="hint">Hold SPACE or the button. While your stone slides, wiggle the mouse fast — or hold S — to sweep!</p>
+    </div>
+    <div class="stones-left" aria-label="Stones remaining">
+      <div><span class="team-dot red"></span><span id="playerStones"></span></div>
+      <div><span class="team-dot blue"></span><span id="aiStones"></span></div>
+    </div>
+  </section>
+  <footer>Draw to the button, guard the house, or smash a takeout. Closest stone scores — every stone closer than the rival's best counts.</footer>
+</main>
+<script src="js/physics.js"></script>
+<script src="js/score.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/render.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
