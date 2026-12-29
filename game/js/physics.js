@@ -2,22 +2,13 @@
 /* Frostline physics: sliding friction, curl, stone collisions. */
 window.Frostline = window.Frostline || {};
 
-Frostline.SHEET = {
-  width: 1220, height: 560,
-  iceLeft: 36, iceRight: 1184, iceTop: 34, iceBottom: 526,
-  hackX: 150, centreY: 280,
-  houseX: 1008, houseY: 280,
-  houseRadii: [122, 82, 44, 15],       // 12ft, 8ft, 4ft, button
-  hogLineX: 430, teeLineX: 1008, backLineX: 1146,
-  stoneRadius: 17
-};
-
 Frostline.Physics = (function () {
   var S = Frostline.SHEET;
   var BASE_FRICTION = 62;        // px/s^2 deceleration on clean ice
   var SWEPT_FRICTION = 44;       // sweeping roughly halves friction
   var CURL_STRENGTH = 13;        // lateral accel at full rotation, grows as stone slows
   var RESTITUTION = 0.92;        // granite-on-granite is lively
+  var lastImpact = 0;            // strongest recent hit, for screen shake
 
   function makeStone(team, x, y) {
     return { team: team, x: x, y: y, vx: 0, vy: 0, curl: 0,
@@ -68,6 +59,7 @@ Frostline.Physics = (function () {
     var impulse = (avn - bvn) * RESTITUTION;
     a.vx -= impulse * nx; a.vy -= impulse * ny;
     b.vx += impulse * nx; b.vy += impulse * ny;
+    lastImpact = Math.max(lastImpact, avn - bvn);
     b.curl = a.curl * 0.35; a.curl *= 0.55;
     a.spin += (Math.random() - 0.5) * 2; b.spin += (Math.random() - 0.5) * 3;
     a.moving = speed(a) > 1; b.moving = speed(b) > 1;
@@ -103,5 +95,6 @@ Frostline.Physics = (function () {
     return stones.some(function (st) { return !st.removed && speed(st) > 0.5; });
   }
 
-  return { makeStone: makeStone, stepAll: stepAll, anyMoving: anyMoving, speed: speed };
+  return { makeStone: makeStone, stepAll: stepAll, anyMoving: anyMoving, speed: speed,
+           takeImpact: function () { var v = lastImpact; lastImpact = 0; return v; } };
 })();

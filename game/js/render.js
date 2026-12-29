@@ -49,6 +49,12 @@ Frostline.Render = (function () {
 
   function drawLines(ctx) {
     ctx.save();
+    // free guard zone between hog line and house
+    ctx.fillStyle = "rgba(255,183,3,0.07)";
+    ctx.fillRect(S.hogLineX, S.iceTop + 6, S.houseX - S.houseRadii[0] - S.hogLineX, S.iceBottom - S.iceTop - 12);
+    ctx.fillStyle = "rgba(138,90,0,0.55)";
+    ctx.font = "700 12px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("FREE GUARD ZONE", (S.hogLineX + S.houseX - S.houseRadii[0]) / 2, S.iceBottom - 16);
     ctx.strokeStyle = "rgba(29,111,184,0.55)"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(S.iceLeft + 6, S.centreY); ctx.lineTo(S.iceRight - 6, S.centreY); ctx.stroke();
     // hog line (red) + back line + tee line
@@ -77,6 +83,17 @@ Frostline.Render = (function () {
     }
     ctx.beginPath(); ctx.arc(S.houseX, S.houseY, 4, 0, 7);
     ctx.fillStyle = "#d7263d"; ctx.fill();
+    // icy gloss over the rings + ring size labels
+    var gloss = ctx.createRadialGradient(S.houseX - 38, S.houseY - 44, 8, S.houseX, S.houseY, S.houseRadii[0]);
+    gloss.addColorStop(0, "rgba(255,255,255,0.34)"); gloss.addColorStop(0.55, "rgba(255,255,255,0.05)");
+    gloss.addColorStop(1, "rgba(20,50,80,0.10)");
+    ctx.beginPath(); ctx.arc(S.houseX, S.houseY, S.houseRadii[0], 0, 7);
+    ctx.fillStyle = gloss; ctx.fill();
+    ctx.fillStyle = "rgba(51,71,92,0.75)";
+    ctx.font = "700 11px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("12 ft", S.houseX, S.houseY + S.houseRadii[0] - 8);
+    ctx.fillText("8 ft", S.houseX, S.houseY + S.houseRadii[1] - 7);
+    ctx.fillText("4 ft", S.houseX, S.houseY + S.houseRadii[2] - 6);
     ctx.fillStyle = "rgba(51,71,92,0.8)";
     ctx.font = "700 13px 'Segoe UI',sans-serif"; ctx.textAlign = "center";
     ctx.fillText("THE HOUSE", S.houseX, S.houseY - S.houseRadii[0] - 12);
@@ -90,6 +107,12 @@ Frostline.Render = (function () {
       ctx.strokeStyle = "rgba(255,183,3," + (0.08 + 0.5 * b.life) + ")";
       ctx.lineWidth = 20 * b.life + 4;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      // ice shavings kicked up by the brush
+      ctx.fillStyle = "rgba(255,255,255," + (0.55 * b.life) + ")";
+      for (var k = 0; k < 3; k++) {
+        var ang = (i * 37 + k * 131) % 360 * Math.PI / 180, rr = 9 + (i * 13 + k * 7) % 12;
+        ctx.beginPath(); ctx.arc(b.x + Math.cos(ang) * rr, b.y + Math.sin(ang) * rr * 0.7, 1.6, 0, 7); ctx.fill();
+      }
       ctx.strokeStyle = "rgba(255,255,255," + (0.35 * b.life) + ")";
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -177,6 +200,11 @@ Frostline.Render = (function () {
 
   function draw(ctx, state) {
     ctx.clearRect(0, 0, S.width, S.height);
+    ctx.save();
+    if (state.shake > 0) {
+      var mag = Math.min(state.shake, 6);
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
     drawIce(ctx); drawHouse(ctx); drawLines(ctx);
     drawBrushTrail(ctx, state.brushTrail);
     if (state.aim) drawAim(ctx, state.aim);
@@ -194,6 +222,7 @@ Frostline.Render = (function () {
       "   •   YOU " + state.score.player + " — " + state.score.ai + " AI" +
       "   •   Hammer: " + (state.hammer === "player" ? "YOU 🔨" : "AI 🔨"),
       S.iceLeft + 26, S.iceBottom - 24);
+    ctx.restore();
     ctx.restore();
   }
 

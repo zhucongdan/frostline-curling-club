@@ -19,7 +19,7 @@
       stonesLeft: { player: STONES_PER_END, ai: STONES_PER_END },
       turn: "player", phase: "aiming", aimAngle: 0, curl: 0,
       power: 0, charging: false, activeStone: null, sweepingStone: null,
-      showShot: true, demo: false, messageTimer: 0 };
+      showShot: true, demo: false, messageTimer: 0, shake: 0 };
   }
   function other(team) { return team === "player" ? "ai" : "player"; }
   function banner(text, sticky) {
@@ -206,6 +206,8 @@
           x: st.x + st.vx / v * 30, y: st.y + st.vy / v * 30, life: 1 });
       }
       Physics.stepAll(state.stones, dt, sweeping ? "player" : null);
+      var impact = Physics.takeImpact();
+      if (impact > 90) state.shake = Math.min(6, impact / 45);  // takeout thud
       state.brushTrail.forEach(function (p) { p.life -= dt * 0.16; });
       state.brushTrail = state.brushTrail.filter(function (p) { return p.life > 0.03; });
       if (!Physics.anyMoving(state.stones) && !state.demo) finishThrow();
@@ -219,7 +221,8 @@
       angle: state.aimAngle, curl: state.curl,
       previewSpeed: state.charging ? powerToSpeed(Math.max(state.power, 6)) : 330
     } : null;
-    Render.draw(ctx, { stones: state.stones, brushTrail: state.brushTrail, aim: aim,
+    state.shake = Math.max(0, state.shake - dt * 26);
+    Render.draw(ctx, { stones: state.stones, brushTrail: state.brushTrail, aim: aim, shake: state.shake,
       sweepingStone: state.sweepingStone, showShot: true,
       end: state.end, totalEnds: TOTAL_ENDS, score: state.score, hammer: state.hammer });
     requestAnimationFrame(frame);

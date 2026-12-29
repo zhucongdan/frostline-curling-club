@@ -22,7 +22,7 @@ Frostline.AI = (function () {
     if (shot && shot.team === "player" && (lastStone || Math.random() < 0.72)) {
       // Takeout: hit the shot rock nose-on with extra weight.
       tx = shot.x; ty = shot.y; extra = 150; call = "Takeout!";
-    } else if (shot && shot.team === "ai" && !lastStone && Math.random() < 0.45) {
+    } else if (shot && shot.team === "ai" && !lastStone && Math.random() < (state.hammer === "ai" ? 0.45 : 0.65)) {
       // Guard our shot rock.
       tx = S.houseX - S.houseRadii[0] - 70; ty = shot.y + gauss(14);
       extra = 0; call = "Guard up.";
